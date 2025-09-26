@@ -1,3 +1,4 @@
+// 🎨 tailwind.config.js - Actualizar tu archivo existente
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [

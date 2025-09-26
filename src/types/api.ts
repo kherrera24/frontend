@@ -1,0 +1,57 @@
+// 📁 src/lib/api.ts
+class ApiClient {
+  private baseURL: string;
+
+  constructor(baseURL: string = '/api') {
+    this.baseURL = baseURL;
+  }
+
+  private async request<T>(
+    endpoint: string,
+    options: RequestInit = {}
+  ): Promise<T> {
+    const url = `${this.baseURL}${endpoint}`;
+
+    const config: RequestInit = {
+      headers: {
+        'Content-Type': 'application/json',
+        ...options.headers,
+      },
+      credentials: 'include', // Para incluir cookies
+      ...options,
+    };
+
+    const response = await fetch(url, config);
+
+    if (!response.ok) {
+      const error = await response.text();
+      throw new Error(error || 'Error en la petición');
+    }
+
+    return response.json();
+  }
+
+  async post<T>(endpoint: string, data?: any, token?: string): Promise<T> {
+    return this.request<T>(endpoint, {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: data ? JSON.stringify(data) : undefined,
+    });
+  }
+
+  async get<T>(endpoint: string, token?: string): Promise<T> {
+    return this.request<T>(endpoint, {
+      method: 'GET',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+  }
+
+  async delete<T>(endpoint: string, token?: string): Promise<T> {
+    return this.request<T>(endpoint, {
+      method: 'DELETE',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+  }
+}
+
+export const apiClient = new ApiClient();
